@@ -1,0 +1,20 @@
+{
+  "name": "agent-learning-playground",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "stage1": "node src/stage1/demo.js",
+    "stage3": "node src/stage3/demo.js",
+    "mcp:server": "node src/mcp/server.js",
+    "mcp:demo": "node src/mcp/demo-client.js",
+    "benchmark:api": "node -e \"import('./src/benchmark/mock-api.js').then(async ({ startMockBenchmarkApi }) => { const server = await startMockBenchmarkApi({ port: 4010 }); console.log(server.baseUrl); })\"",
+    "benchmark:cli": "node src/benchmark/cli/benchmark-cli.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.18.0",
+    "openai": "^6.1.0",
+    "zod": "^3.25.76"
+  }
+}
