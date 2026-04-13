@@ -5,6 +5,11 @@ import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mc
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import * as z from "zod/v4";
 
+import {
+  fetchAndInterpretDataset,
+  fetchBenchmarkDataset,
+  interpretBenchmarkDataset
+} from "../benchmark/data/service.js";
 import { createStateStore } from "./state/store.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -39,6 +44,18 @@ export function buildToolDescriptors() {
     {
       name: "get_stats",
       description: "Return derived counters for notes, todos, and events."
+    },
+    {
+      name: "fetch_benchmark_dataset",
+      description: "Fetch one benchmark dataset by id."
+    },
+    {
+      name: "interpret_benchmark_dataset",
+      description: "Interpret one benchmark dataset by id."
+    },
+    {
+      name: "fetch_and_interpret_benchmark_dataset",
+      description: "Fetch and interpret one benchmark dataset by id."
     }
   ];
 }
@@ -182,6 +199,63 @@ export async function createServerRuntime(statePath = defaultStatePath) {
       return {
         content: textContent(asJsonText(stats)),
         structuredContent: stats
+      };
+    }
+  );
+
+  server.registerTool(
+    "fetch_benchmark_dataset",
+    {
+      title: "Fetch Benchmark Dataset",
+      description: "Fetch one benchmark dataset by id.",
+      inputSchema: {
+        datasetId: z.string().min(1).describe("Benchmark dataset id")
+      }
+    },
+    async ({ datasetId }) => {
+      const result = await fetchBenchmarkDataset(datasetId);
+      return {
+        content: textContent(asJsonText(result)),
+        structuredContent: result,
+        isError: !result.ok
+      };
+    }
+  );
+
+  server.registerTool(
+    "interpret_benchmark_dataset",
+    {
+      title: "Interpret Benchmark Dataset",
+      description: "Interpret one benchmark dataset by id.",
+      inputSchema: {
+        datasetId: z.string().min(1).describe("Benchmark dataset id")
+      }
+    },
+    async ({ datasetId }) => {
+      const result = await interpretBenchmarkDataset(datasetId);
+      return {
+        content: textContent(asJsonText(result)),
+        structuredContent: result,
+        isError: !result.ok
+      };
+    }
+  );
+
+  server.registerTool(
+    "fetch_and_interpret_benchmark_dataset",
+    {
+      title: "Fetch And Interpret Benchmark Dataset",
+      description: "Fetch and interpret one benchmark dataset by id.",
+      inputSchema: {
+        datasetId: z.string().min(1).describe("Benchmark dataset id")
+      }
+    },
+    async ({ datasetId }) => {
+      const result = await fetchAndInterpretDataset(datasetId);
+      return {
+        content: textContent(asJsonText(result)),
+        structuredContent: result,
+        isError: !result.ok
       };
     }
   );

@@ -14,6 +14,9 @@ test("MCP exposure builders declare the expected surface area", () => {
 
   assert.ok(tools.some((tool) => tool.name === "create_note"));
   assert.ok(tools.some((tool) => tool.name === "create_todo"));
+  assert.ok(tools.some((tool) => tool.name === "fetch_benchmark_dataset"));
+  assert.ok(tools.some((tool) => tool.name === "interpret_benchmark_dataset"));
+  assert.ok(tools.some((tool) => tool.name === "fetch_and_interpret_benchmark_dataset"));
   assert.ok(resources.some((resource) => resource.name === "notes"));
   assert.ok(resources.some((resource) => resource.name === "stats"));
   assert.ok(prompts.some((prompt) => prompt.name === "daily_review"));

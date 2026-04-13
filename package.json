@@ -10,7 +10,10 @@
     "mcp:server": "node src/mcp/server.js",
     "mcp:demo": "node src/mcp/demo-client.js",
     "benchmark:api": "node -e \"import('./src/benchmark/mock-api.js').then(async ({ startMockBenchmarkApi }) => { const server = await startMockBenchmarkApi({ port: 4010 }); console.log(server.baseUrl); })\"",
-    "benchmark:cli": "node src/benchmark/cli/benchmark-cli.js"
+    "benchmark:cli": "node src/benchmark/cli/benchmark-cli.js",
+    "benchmark:bash": "node src/benchmark/run.js --mode bash --runs 5",
+    "benchmark:mcp": "node src/benchmark/run.js --mode mcp --runs 5",
+    "benchmark:compare": "node src/benchmark/run.js --mode both --runs 5"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.18.0",

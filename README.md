@@ -40,10 +40,37 @@ npm run mcp:demo
 - `npm run mcp:demo` 会用官方 SDK 的 `InMemoryTransport` 在单进程内跑一个稳定的端到端演示，重点验证 tools/resources/prompts/state 逻辑本身。
 - `npm run stage3` 会运行一个混合 agent：同一个模型循环里既能调用本地工具，也能调用动态发现的 MCP tools。
 
+## Benchmark
+
+这个仓库现在还包含一套专门比较 `Bash/CLI toolcall` 和 `MCP toolcall` 的 benchmark。
+
+前提环境变量：
+
+- `DEEPSEEK_BASE_URL`
+- `DEEPSEEK_API_KEY`
+- 可选：`DEEPSEEK_MODEL`
+
+命令：
+
+```bash
+npm run benchmark:bash
+npm run benchmark:mcp
+npm run benchmark:compare
+node --test tests/benchmark/mcp-stdio-smoke.test.js
+```
+
+说明：
+
+- `benchmark:bash` 通过真实 CLI 命令字符串来取数和解释。
+- `benchmark:mcp` 通过真实本地 MCP server runtime 暴露的 typed tools 来完成同一任务。
+- `benchmark:compare` 会同时跑两种模式，并把原始 trace、summary JSON、markdown 表格写到 `.data/benchmark/`。
+- 主 benchmark 为了减少进程抖动，MCP 侧默认走 `InMemoryTransport`，但 [mcp-stdio-smoke.test.js](/home/egg/playground/agents/tests/benchmark/mcp-stdio-smoke.test.js) 会额外验证真正的 `stdio` server 进程路径。
+
 ## 目录
 
 - `src/stage1/`: OpenAI SDK 工具调用最小实现
 - `src/stage3/`: 混合 agent runtime，本地工具 + MCP 工具统一调度
 - `src/mcp/`: 本地 MCP Server 与演示客户端
+- `src/benchmark/`: MCP vs Bash 对照实验代码
 - `tests/`: 基础测试
 - `docs/`: 教学说明与实现计划
