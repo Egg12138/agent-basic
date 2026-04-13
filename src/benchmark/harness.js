@@ -6,6 +6,7 @@ import { runMcpBenchmarkScenario } from "./runners/mcp-runner.js";
 import { scenarios } from "./scenarios.js";
 import { startMockBenchmarkApi } from "./mock-api.js";
 import { aggregateBenchmarkResults, evaluateScenarioTrace } from "./stats.js";
+import { resolveModelConfig } from "./model-config.js";
 import { renderBenchmarkMarkdown } from "./report.js";
 
 function createRunId() {
@@ -19,8 +20,10 @@ function shouldRunMode(selectedMode, mode) {
 export async function runBenchmarkHarness({
   mode = "both",
   runs = 5,
+  modelConfig = {},
   outputDir = path.resolve(process.cwd(), ".data/benchmark")
 } = {}) {
+  const resolvedModelConfig = resolveModelConfig(modelConfig);
   const runId = createRunId();
   const rawPath = path.join(outputDir, `${runId}.jsonl`);
   const summaryPath = path.join(outputDir, `${runId}.summary.json`);
@@ -36,6 +39,7 @@ export async function runBenchmarkHarness({
       for (const scenario of scenarios) {
         if (shouldRunMode(mode, "bash")) {
           const trace = await runBashBenchmarkScenario({
+            modelConfig: resolvedModelConfig,
             scenario,
             toolEnv: {
               BENCHMARK_API_BASE_URL: apiServer.baseUrl
@@ -55,7 +59,10 @@ export async function runBenchmarkHarness({
         }
 
         if (shouldRunMode(mode, "mcp")) {
-          const trace = await runMcpBenchmarkScenario({ scenario });
+          const trace = await runMcpBenchmarkScenario({
+            modelConfig: resolvedModelConfig,
+            scenario
+          });
           const evaluation = evaluateScenarioTrace({ scenario, trace });
           const record = {
             runIndex: index,
@@ -76,8 +83,15 @@ export async function runBenchmarkHarness({
     }
   }
 
-  const summary = aggregateBenchmarkResults(records.map((record) => record.evaluation));
-  const markdown = renderBenchmarkMarkdown(summary);
+  const summary = aggregateBenchmarkResults(records);
+  summary.metadata = {
+    mode,
+    runs,
+    providerLabel: resolvedModelConfig.providerLabel,
+    model: resolvedModelConfig.model,
+    baseURL: resolvedModelConfig.baseURL
+  };
+  const markdown = renderBenchmarkMarkdown(summary, records);
 
   await writeFile(summaryPath, JSON.stringify(summary, null, 2), "utf8");
   await writeFile(markdownPath, `${markdown}\n`, "utf8");

@@ -1,10 +1,9 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import OpenAI from "openai";
 
+import { createOpenAICompatibleClient, resolveModelConfig } from "../model-config.js";
 import { createServerRuntime } from "../../mcp/server.js";
 import { runToolLoop } from "../../stage1/agent-loop.js";
-import { DEFAULT_API_KEY, DEFAULT_BASE_URL, DEFAULT_MODEL } from "../../stage1/config.js";
 import { convertMcpToolsToChatTools, normalizeMcpToolName } from "../../stage3/hybrid-agent.js";
 
 const BENCHMARK_MCP_TOOL_NAMES = new Set([
@@ -12,17 +11,6 @@ const BENCHMARK_MCP_TOOL_NAMES = new Set([
   "interpret_benchmark_dataset",
   "fetch_and_interpret_benchmark_dataset"
 ]);
-
-function createOpenAICompatibleClient() {
-  if (!DEFAULT_API_KEY) {
-    throw new Error("Missing DEEPSEEK_API_KEY or OPENAI_API_KEY");
-  }
-
-  return new OpenAI({
-    apiKey: DEFAULT_API_KEY,
-    baseURL: DEFAULT_BASE_URL
-  });
-}
 
 function createTraceRecorder({ scenarioId, mode }) {
   const trace = {
@@ -112,10 +100,12 @@ async function createBenchmarkMcpClient() {
 }
 
 export async function runMcpBenchmarkScenario({
-  client = createOpenAICompatibleClient(),
-  model = DEFAULT_MODEL,
+  client,
+  model,
+  modelConfig = {},
   scenario
 }) {
+  const resolvedModelConfig = resolveModelConfig(modelConfig);
   const { trace, onEvent } = createTraceRecorder({
     scenarioId: scenario.id,
     mode: "mcp"
@@ -129,8 +119,8 @@ export async function runMcpBenchmarkScenario({
     const chatTools = convertMcpToolsToChatTools(benchmarkTools);
 
     const result = await runToolLoop({
-      client,
-      model,
+      client: client || createOpenAICompatibleClient(resolvedModelConfig),
+      model: model || resolvedModelConfig.model,
       tools: chatTools,
       toolHandlers: createMcpToolHandlers(runtime.client),
       messages: [
@@ -148,6 +138,11 @@ export async function runMcpBenchmarkScenario({
     });
 
     trace.finalText = result.finalText;
+    trace.modelConfig = {
+      providerLabel: resolvedModelConfig.providerLabel,
+      baseURL: resolvedModelConfig.baseURL,
+      model: model || resolvedModelConfig.model
+    };
     return trace;
   } finally {
     await runtime.close();

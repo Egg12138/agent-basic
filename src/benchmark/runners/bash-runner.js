@@ -1,20 +1,7 @@
-import OpenAI from "openai";
-
 import { benchmarkChatTools } from "../bash-tool-definitions.js";
 import { createBenchmarkBashToolHandler } from "../bash-tools.js";
+import { createOpenAICompatibleClient, resolveModelConfig } from "../model-config.js";
 import { runToolLoop } from "../../stage1/agent-loop.js";
-import { DEFAULT_API_KEY, DEFAULT_BASE_URL, DEFAULT_MODEL } from "../../stage1/config.js";
-
-function createOpenAICompatibleClient() {
-  if (!DEFAULT_API_KEY) {
-    throw new Error("Missing DEEPSEEK_API_KEY or OPENAI_API_KEY");
-  }
-
-  return new OpenAI({
-    apiKey: DEFAULT_API_KEY,
-    baseURL: DEFAULT_BASE_URL
-  });
-}
 
 function createTraceRecorder({ scenarioId, mode }) {
   const trace = {
@@ -54,19 +41,21 @@ function createTraceRecorder({ scenarioId, mode }) {
 }
 
 export async function runBashBenchmarkScenario({
-  client = createOpenAICompatibleClient(),
-  model = DEFAULT_MODEL,
+  client,
+  model,
+  modelConfig = {},
   scenario,
   toolEnv = {}
 }) {
+  const resolvedModelConfig = resolveModelConfig(modelConfig);
   const { trace, onEvent } = createTraceRecorder({
     scenarioId: scenario.id,
     mode: "bash"
   });
 
   const result = await runToolLoop({
-    client,
-    model,
+    client: client || createOpenAICompatibleClient(resolvedModelConfig),
+    model: model || resolvedModelConfig.model,
     tools: benchmarkChatTools,
     toolHandlers: {
       run_benchmark_bash: createBenchmarkBashToolHandler({ env: toolEnv })
@@ -86,5 +75,10 @@ export async function runBashBenchmarkScenario({
   });
 
   trace.finalText = result.finalText;
+  trace.modelConfig = {
+    providerLabel: resolvedModelConfig.providerLabel,
+    baseURL: resolvedModelConfig.baseURL,
+    model: model || resolvedModelConfig.model
+  };
   return trace;
 }

@@ -21,6 +21,23 @@
 | bash |  |  |  |  |  |  |  |  |
 | mcp |  |  |  |  |  |  |  |  |
 
+## Failure Reasons
+
+| mode | primary reason | count |
+| --- | --- | --- |
+| bash |  |  |
+| mcp |  |  |
+
+## Failure Category Notes
+
+- `invalid_tool_call`: 工具参数或命令字符串不合法
+- `wrong_tool_sequence`: 路径不对，例如该先 fetch+interpret 却只做了 fetch
+- `tool_recovered_but_answer_wrong`: 前面出错后虽然恢复了，但最终答案仍然失败
+- `final_json_not_parseable`: 最终输出不符合 machine-readable JSON 要求
+- `missing_required_facts`: 最终答案缺少必需事实
+- `forbidden_claim_present`: 最终答案出现了被禁止的错误结论
+- `semantic_paraphrase_mismatch`: 工具结果里有标准事实，但模型最后做了同义改写，导致 canonical matching 失败
+
 ## Interpretation
 
 - If `toolSelectionAccuracy` is much higher for MCP, the weaker model benefits from typed tool schemas and smaller action space.

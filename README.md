@@ -57,6 +57,8 @@ npm run benchmark:bash
 npm run benchmark:mcp
 npm run benchmark:compare
 node --test tests/benchmark/mcp-stdio-smoke.test.js
+node src/benchmark/run.js --mode both --runs 3 --provider-label deepseek-default
+node src/benchmark/run.js --mode both --runs 3 --base-url https://your-openai-compatible-endpoint/v1 --api-key-env ALT_PROVIDER_KEY --model provider/model-name --provider-label provider-a
 ```
 
 说明：
@@ -65,6 +67,8 @@ node --test tests/benchmark/mcp-stdio-smoke.test.js
 - `benchmark:mcp` 通过真实本地 MCP server runtime 暴露的 typed tools 来完成同一任务。
 - `benchmark:compare` 会同时跑两种模式，并把原始 trace、summary JSON、markdown 表格写到 `.data/benchmark/`。
 - 主 benchmark 为了减少进程抖动，MCP 侧默认走 `InMemoryTransport`，但 [mcp-stdio-smoke.test.js](/home/egg/playground/agents/tests/benchmark/mcp-stdio-smoke.test.js) 会额外验证真正的 `stdio` server 进程路径。
+- `run.js` 支持 `--base-url`、`--api-key`、`--api-key-env`、`--model`、`--provider-label`，所以你可以在同一套 benchmark 上切不同 OpenAI-compatible 模型端点，判断 `bash < MCP` 到底是接口形态问题还是模型能力问题。
+- benchmark report 现在会自动输出失败原因分布，例如 `invalid_tool_call`、`wrong_tool_sequence`、`semantic_paraphrase_mismatch`、`final_json_not_parseable`。
 
 ## 目录
 
