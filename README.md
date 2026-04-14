@@ -29,12 +29,21 @@ npm run mcp:demo
 - `npm run benchmark:mcp`: MCP 模式 benchmark
 - `npm run benchmark:compare`: 同时跑两种模式
 - `npm run benchmark:matrix`: 多 provider 对比
+- `npm run benchmark:matrix:deepseek-moonshot`: 内置的 DeepSeek + Moonshot 对比
 
 ## 需要的环境变量
 
 - `DEEPSEEK_API_KEY` 或 `OPENAI_API_KEY`
 - `DEEPSEEK_BASE_URL`
 - `DEEPSEEK_MODEL`
+- 如果跑多 provider，对应 provider 的 `*_API_KEY` 也要存在，例如 `MOONSHOT_API_KEY`
+
+## Provider Matrix
+
+- 通用 provider manifest 例子在 [benchmark.providers.example.json](/home/egg/playground/agents/benchmark.providers.example.json)
+- 当前可直接使用的双 provider 配置在 [benchmark.providers.deepseek-moonshot.json](/home/egg/playground/agents/benchmark.providers.deepseek-moonshot.json)
+- `benchmark:matrix` 会生成跨 provider 的 `.providers.json` 和 `.providers.md`
+- 如果某个 provider 失败，matrix 现在会保留其他 provider 的成功结果，并在报告里写出 provider-level error
 
 ## 目录
 
@@ -44,4 +53,3 @@ npm run mcp:demo
 - `src/benchmark/`: MCP vs Bash 对照实验代码
 - `tests/`: 测试
 - `docs/`: 教学说明与实现计划
-

@@ -13,7 +13,9 @@
     "benchmark:cli": "node src/benchmark/cli/benchmark-cli.js",
     "benchmark:bash": "node src/benchmark/run.js --mode bash --runs 5",
     "benchmark:mcp": "node src/benchmark/run.js --mode mcp --runs 5",
-    "benchmark:compare": "node src/benchmark/run.js --mode both --runs 5"
+    "benchmark:compare": "node src/benchmark/run.js --mode both --runs 5",
+    "benchmark:matrix": "node src/benchmark/matrix-run.js --providers-file benchmark.providers.example.json --runs 3 --mode both",
+    "benchmark:matrix:deepseek-moonshot": "node src/benchmark/matrix-run.js --providers-file benchmark.providers.deepseek-moonshot.json --runs 1 --mode both"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.18.0",

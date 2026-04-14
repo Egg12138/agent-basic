@@ -1,0 +1,13 @@
+[
+  {
+    "providerLabel": "deepseek-default",
+    "baseURL": "https://api.deepseek.com/v1",
+    "model": "deepseek-chat"
+  },
+  {
+    "providerLabel": "other-provider",
+    "baseURL": "https://your-openai-compatible-endpoint/v1",
+    "model": "provider/model-name",
+    "apiKeyEnv": "OTHER_PROVIDER_API_KEY"
+  }
+]

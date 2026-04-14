@@ -1,0 +1,14 @@
+[
+  {
+    "providerLabel": "deepseek-default",
+    "baseURL": "https://api.deepseek.com/v1",
+    "model": "deepseek-chat",
+    "apiKeyEnv": "DEEPSEEK_API_KEY"
+  },
+  {
+    "providerLabel": "moonshot-default",
+    "baseURL": "https://api.moonshot.cn/v1",
+    "model": "kimi-k2-0905-preview",
+    "apiKeyEnv": "MOONSHOT_API_KEY"
+  }
+]
