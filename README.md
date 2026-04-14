@@ -31,11 +31,17 @@ npm run mcp:demo
 - `npm run benchmark:matrix`: 多 provider 对比
 - `npm run benchmark:matrix:deepseek-moonshot`: 内置的 DeepSeek + Moonshot 对比
 
+## 手动验证
+
+更完整的测试和手动验证步骤请看 [GUIDE.md](/home/egg/playground/agents/GUIDE.md)。
+如果你只是想快速跑一轮多 provider 对比，可以直接执行 `npm run benchmark:matrix:deepseek-moonshot`。
+
 ## 需要的环境变量
 
 - `DEEPSEEK_API_KEY` 或 `OPENAI_API_KEY`
 - `DEEPSEEK_BASE_URL`
 - `DEEPSEEK_MODEL`
+- 如果你用 OpenRouter 或其他 OpenAI-compatible 端点，再设置对应的 `*_BASE_URL` 和 `*_API_KEY`，例如 `OPENROUTER_BASE_URL` / `OPENROUTER_API_KEY`
 - 如果跑多 provider，对应 provider 的 `*_API_KEY` 也要存在，例如 `MOONSHOT_API_KEY`
 
 ## Provider Matrix

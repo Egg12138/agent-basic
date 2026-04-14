@@ -337,11 +337,32 @@ node --test tests/benchmark/mcp-stdio-smoke.test.js
 
 ### 6. 验证 provider matrix
 
+先跑仓库内置的双 provider 配置：
+
+```bash
+npm run benchmark:matrix:deepseek-moonshot
+```
+
+如果你想看更通用的 matrix 形态，跑：
+
 ```bash
 node src/benchmark/matrix-run.js --providers-file benchmark.providers.example.json --runs 3 --mode both
 ```
 
 如果你要在多个 OpenAI-compatible 端点之间做对比，这个命令会为每个 provider 生成独立的 benchmark 结果，然后汇总成一个 provider 对比 markdown。
+如果某个 provider 超时或报错，matrix 会保留已经完成的 provider 结果，并把 provider-level error 写进报告。
+
+### 7. 验证自定义模型端点
+
+如果你要用 OpenRouter 或其他 OpenAI-compatible 端点，可以先设置环境变量，再跑同一套 matrix：
+
+```bash
+export OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
+export OPENROUTER_API_KEY=your-key
+node src/benchmark/matrix-run.js --providers-file benchmark.providers.example.json --runs 3 --mode both
+```
+
+如果你想把 OpenRouter 单独写进 provider manifest，把 `apiKeyEnv` 设成 `OPENROUTER_API_KEY`，`baseURL` 设成你的兼容端点即可。
 
 ## 如何判断结果是否可信
 
@@ -351,6 +372,7 @@ node src/benchmark/matrix-run.js --providers-file benchmark.providers.example.js
 2. 再看 `node src/benchmark/run.js --mode both --runs 1` 的 summary，确认 raw trace / summary 能正常落盘
 3. 再把 `runs` 提高到 3 或 5，观察趋势而不是单点结果
 4. 再跑 provider matrix，比不同 provider 的相对表现
+5. 如果要排查具体端点，先单独跑 `benchmark:matrix:deepseek-moonshot` 或自定义 provider manifest
 
 如果结果波动很大，优先怀疑：
 
@@ -368,6 +390,7 @@ stage1 / stage3 / benchmark 默认都走 OpenAI-compatible client，配置来源
 - `OPENAI_API_KEY`
 - `DEEPSEEK_BASE_URL`
 - `DEEPSEEK_MODEL`
+- `OPENROUTER_BASE_URL` 和 `OPENROUTER_API_KEY`，如果你要接 OpenRouter 这类 OpenAI-compatible 端点
 
 benchmark 还支持显式 override：
 
@@ -393,6 +416,8 @@ benchmark 还支持显式 override：
 - `model`
 - 可选 `apiKey`
 - 可选 `apiKeyEnv`
+
+如果你接 OpenRouter 或其他兼容端点，通常只要把 `baseURL` 和 `apiKeyEnv` 换成对应值即可，例如 `OPENROUTER_BASE_URL` / `OPENROUTER_API_KEY`。
 
 实际跑 matrix 时可用：
 
@@ -458,4 +483,3 @@ CLI 读取的环境变量是：
 - `stage1` 看的是“模型发出工具调用后，应用如何执行并回传”
 - `mcp` 看的是“能力如何通过协议标准化暴露”
 - `benchmark` 看的是“同一任务在 Bash 和 MCP 两种工具接口下，模型表现有什么差异”
-
